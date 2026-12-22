@@ -240,15 +240,51 @@ function normalizePlayer(p) {
 
 async function loadRows() {
 
-  if (!sb || !user) {
+  // まずiPhone内に保存された選手一覧を読み込む
 
-    rows = [];
+  const saved = localStorage.getItem('maddogs-players');
 
-    render();
+  if (saved) {
+
+    try {
+
+      rows = JSON.parse(saved);
+
+      render();
+
+      status(rows.length + '名の選手を端末から読み込みました');
+
+    } catch (e) {
+
+      console.error('保存データの読み込み失敗', e);
+
+    }
+
+  }
+
+  // オフラインなら端末内の一覧を使う
+
+  if (!navigator.onLine || !sb || !user) {
+
+    if (!saved) {
+
+      rows = [];
+
+      render();
+
+      status('選手一覧がありません。オンラインで同期してください。');
+
+    } else {
+
+      status(rows.length + '名の選手をオフライン表示中');
+
+    }
 
     return;
 
   }
+
+  // オンラインなら最新の選手一覧を取得して保存
 
   status('選手情報を取得しています…');
 
@@ -262,7 +298,7 @@ async function loadRows() {
 
   if (error) {
 
-    status('選手情報を取得できません: ' + error.message);
+    status('保存済み選手一覧を表示中：' + error.message);
 
     return;
 
