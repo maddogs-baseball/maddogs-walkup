@@ -112,6 +112,44 @@ function init() {
 
   const c = cfg();
 
+  // オフラインでは保存済みの選手一覧を表示
+
+  if (!navigator.onLine) {
+
+    $('setup').classList.add('hidden');
+
+    $('auth').classList.add('hidden');
+
+    const saved = localStorage.getItem('maddogs-players');
+
+    if (saved) {
+
+      try {
+
+        rows = JSON.parse(saved);
+
+      } catch (e) {
+
+        rows = [];
+
+        console.error(e);
+
+      }
+
+    }
+
+    render();
+
+    status(rows.length
+
+      ? rows.length + '名の選手をオフライン表示中'
+
+      : '選手一覧がありません。オンラインで同期してください。');
+
+    return;
+
+  }
+
   if (!c.url || !c.key) {
 
     $('setup').classList.remove('hidden');
@@ -122,9 +160,35 @@ function init() {
 
   if (!window.supabase) {
 
-    $('authmsg').textContent = '接続ライブラリを読み込めません。オンラインで再読み込みしてください。';
+    $('setup').classList.add('hidden');
 
-    $('auth').classList.remove('hidden');
+    $('auth').classList.add('hidden');
+
+    const saved = localStorage.getItem('maddogs-players');
+
+    if (saved) {
+
+      try {
+
+        rows = JSON.parse(saved);
+
+      } catch (e) {
+
+        rows = [];
+
+        console.error(e);
+
+      }
+
+    }
+
+    render();
+
+    status(rows.length
+
+      ? rows.length + '名の選手を端末から表示中'
+
+      : '接続ライブラリを読み込めません。');
 
     return;
 
@@ -149,6 +213,26 @@ function init() {
       user = data.session.user;
 
       afterLogin();
+
+    } else {
+
+      const saved = localStorage.getItem('maddogs-players');
+
+      if (saved) {
+
+        try {
+
+          rows = JSON.parse(saved);
+
+          render();
+
+        } catch (e) {
+
+          console.error(e);
+
+        }
+
+      }
 
     }
 
