@@ -110,35 +110,37 @@ setNet();
 
 function init() {
 
-  const c = cfg();
+  // 保存済みの選手一覧を最初に読み込む
 
-  // オフラインでは保存済みの選手一覧を表示
+  const saved = localStorage.getItem('maddogs-players');
+
+  if (saved) {
+
+    try {
+
+      rows = JSON.parse(saved);
+
+    } catch (e) {
+
+      rows = [];
+
+      console.error('選手一覧の読み込み失敗', e);
+
+    }
+
+  }
+
+  // 先に選手一覧を画面に表示
+
+  render();
+
+  // オフラインならログイン画面を出さずに終了
 
   if (!navigator.onLine) {
 
     $('setup').classList.add('hidden');
 
     $('auth').classList.add('hidden');
-
-    const saved = localStorage.getItem('maddogs-players');
-
-    if (saved) {
-
-      try {
-
-        rows = JSON.parse(saved);
-
-      } catch (e) {
-
-        rows = [];
-
-        console.error(e);
-
-      }
-
-    }
-
-    render();
 
     status(rows.length
 
@@ -149,6 +151,8 @@ function init() {
     return;
 
   }
+
+  const c = cfg();
 
   if (!c.url || !c.key) {
 
@@ -163,26 +167,6 @@ function init() {
     $('setup').classList.add('hidden');
 
     $('auth').classList.add('hidden');
-
-    const saved = localStorage.getItem('maddogs-players');
-
-    if (saved) {
-
-      try {
-
-        rows = JSON.parse(saved);
-
-      } catch (e) {
-
-        rows = [];
-
-        console.error(e);
-
-      }
-
-    }
-
-    render();
 
     status(rows.length
 
@@ -213,26 +197,6 @@ function init() {
       user = data.session.user;
 
       afterLogin();
-
-    } else {
-
-      const saved = localStorage.getItem('maddogs-players');
-
-      if (saved) {
-
-        try {
-
-          rows = JSON.parse(saved);
-
-          render();
-
-        } catch (e) {
-
-          console.error(e);
-
-        }
-
-      }
 
     }
 
