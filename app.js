@@ -366,29 +366,43 @@ function esc(s) {
 
 async function getAudio(p) {
 
-  let blob = await cacheGet(p.id);
+  if (!p.audio_path) {
 
-  if (blob) return URL.createObjectURL(blob);
-
-  if (!navigator.onLine || !p.audio_path) {
-
-    throw Error('音源が端末にありません。');
+    throw Error('音源が登録されていません。');
 
   }
 
-  const { data, error } = await sb.storage
+  if (navigator.onLine && sb && user) {
 
-    .from(BUCKET)
+    const { data, error } = await sb.storage
 
-    .download(p.audio_path);
+      .from(BUCKET)
 
-  if (error) throw error;
+      .download(p.audio_path);
 
-  await cachePut(p.id, data);
+    if (!error && data) {
 
-  return URL.createObjectURL(data);
+      await cachePut(p.id, data);
 
-}
+      return URL.createObjectURL(data);
+
+    }
+
+    console.error('最新音源の取得に失敗:', error);
+
+  }
+
+  const blob = await cacheGet(p.id);
+
+  if (blob) {
+
+    return URL.createObjectURL(blob);
+
+  }
+
+  throw Error('音源を取得できません。ネット接続を確認してください。');
+
+  }
 
 async function play(p) {
 
