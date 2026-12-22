@@ -1,4 +1,4 @@
-const CACHE = 'maddogs-shell-v2';
+const CACHE = 'maddogs-shell-v3';
 
 const ASSETS = [
 
@@ -20,7 +20,11 @@ self.addEventListener('install', e => {
 
   e.waitUntil(
 
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE)
+
+      .then(cache => cache.addAll(ASSETS))
+
+      .then(() => self.skipWaiting())
 
   );
 
@@ -80,13 +84,17 @@ self.addEventListener('fetch', e => {
 
         .then(response => {
 
-          const copy = response.clone();
+          if (response.ok) {
 
-          caches.open(CACHE).then(cache => {
+            const copy = response.clone();
 
-            cache.put(e.request, copy);
+            caches.open(CACHE).then(cache => {
 
-          });
+              cache.put(e.request, copy);
+
+            });
+
+          }
 
           return response;
 
