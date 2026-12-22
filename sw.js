@@ -1,4 +1,4 @@
-const CACHE = 'maddogs-shell-v3';
+const CACHE = 'maddogs-shell-v4';
 
 const ASSETS = [
 
@@ -14,11 +14,9 @@ const ASSETS = [
 
 ];
 
-// 新しいキャッシュを準備
+self.addEventListener('install', event => {
 
-self.addEventListener('install', e => {
-
-  e.waitUntil(
+  event.waitUntil(
 
     caches.open(CACHE)
 
@@ -30,11 +28,9 @@ self.addEventListener('install', e => {
 
 });
 
-// 古いキャッシュを削除
+self.addEventListener('activate', event => {
 
-self.addEventListener('activate', e => {
-
-  e.waitUntil(
+  event.waitUntil(
 
     caches.keys().then(keys =>
 
@@ -44,7 +40,9 @@ self.addEventListener('activate', e => {
 
           .filter(key =>
 
-            key.startsWith('maddogs-shell-') && key !== CACHE
+            key.startsWith('maddogs-shell-') &&
+
+            key !== CACHE
 
           )
 
@@ -58,15 +56,15 @@ self.addEventListener('activate', e => {
 
 });
 
-// オフライン時もアプリを表示
+self.addEventListener('fetch', event => {
 
-self.addEventListener('fetch', e => {
+  const request = event.request;
 
   if (
 
-    e.request.method !== 'GET' ||
+    request.method !== 'GET' ||
 
-    new URL(e.request.url).origin !== location.origin
+    new URL(request.url).origin !== location.origin
 
   ) {
 
@@ -74,33 +72,39 @@ self.addEventListener('fetch', e => {
 
   }
 
-  e.respondWith(
+  event.respondWith(
 
-    caches.match(e.request).then(cached => {
+    caches.match(request).then(cached => {
 
       if (cached) return cached;
 
-      return fetch(e.request)
+      return fetch(request).then(response => {
 
-        .then(response => {
+        if (response.ok) {
 
-          if (response.ok) {
+          const copy = response.clone();
 
-            const copy = response.clone();
+          caches.open(CACHE).then(cache => {
 
-            caches.open(CACHE).then(cache => {
+            cache.put(request, copy);
 
-              cache.put(e.request, copy);
+          });
 
-            });
+        }
 
-          }
+        return response;
 
-          return response;
+      }).catch(() => {
 
-        })
+        if (request.mode === 'navigate') {
 
-        .catch(() => caches.match('./index.html'));
+          return caches.match('./index.html');
+
+        }
+
+        return new Response('', { status: 503 });
+
+      });
 
     })
 
