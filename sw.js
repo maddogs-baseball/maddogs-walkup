@@ -1,4 +1,34 @@
-const CACHE='maddogs-shell-v2';const ASSETS=['./','./index.html','./style.css','./app.js','./manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));self.addEventListener('activate', e => {
+const CACHE = 'maddogs-shell-v2';
+
+const ASSETS = [
+
+  './',
+
+  './index.html',
+
+  './style.css',
+
+  './app.js',
+
+  './manifest.webmanifest'
+
+];
+
+// 新しいキャッシュを準備
+
+self.addEventListener('install', e => {
+
+  e.waitUntil(
+
+    caches.open(CACHE).then(cache => cache.addAll(ASSETS))
+
+  );
+
+});
+
+// 古いキャッシュを削除
+
+self.addEventListener('activate', e => {
 
   e.waitUntil(
 
@@ -8,7 +38,11 @@ const CACHE='maddogs-shell-v2';const ASSETS=['./','./index.html','./style.css','
 
         keys
 
-          .filter(key => key.startsWith('maddogs-shell-') && key !== CACHE)
+          .filter(key =>
+
+            key.startsWith('maddogs-shell-') && key !== CACHE
+
+          )
 
           .map(key => caches.delete(key))
 
@@ -18,4 +52,50 @@ const CACHE='maddogs-shell-v2';const ASSETS=['./','./index.html','./style.css','
 
   );
 
-});self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res}).catch(()=>caches.match('./index.html'))))});
+});
+
+// オフライン時もアプリを表示
+
+self.addEventListener('fetch', e => {
+
+  if (
+
+    e.request.method !== 'GET' ||
+
+    new URL(e.request.url).origin !== location.origin
+
+  ) {
+
+    return;
+
+  }
+
+  e.respondWith(
+
+    caches.match(e.request).then(cached => {
+
+      if (cached) return cached;
+
+      return fetch(e.request)
+
+        .then(response => {
+
+          const copy = response.clone();
+
+          caches.open(CACHE).then(cache => {
+
+            cache.put(e.request, copy);
+
+          });
+
+          return response;
+
+        })
+
+        .catch(() => caches.match('./index.html'));
+
+    })
+
+  );
+
+});
