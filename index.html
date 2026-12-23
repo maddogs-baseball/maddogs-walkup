@@ -24,8 +24,6 @@
 
 <body>
 
-  <!-- ヘッダー -->
-
   <header>
 
     <div class="brand">
@@ -42,17 +40,11 @@
 
   <main>
 
-    <!-- 初期設定 -->
-
     <section id="setup" class="panel hidden">
 
       <h2>初期設定</h2>
 
-      <p>
-
-        管理者がSupabaseの接続情報を設定してください。
-
-      </p>
+      <p>管理者がSupabaseの接続情報を設定してください。</p>
 
       <label>
 
@@ -73,8 +65,6 @@
       <button id="saveconfig">接続情報を保存</button>
 
     </section>
-
-    <!-- 管理者ログイン -->
 
     <section id="auth" class="panel hidden">
 
@@ -104,53 +94,17 @@
 
     </section>
 
-    <!-- タブ -->
-
     <nav>
 
-      <button class="tab active" data-tab="play">
+      <button class="tab active" data-tab="play">試合で使う</button>
 
-        試合で使う
-
-      </button>
-
-      <button class="tab" data-tab="manage">
-
-        選手・音源管理
-
-      </button>
+      <button class="tab" data-tab="manage">選手・音源管理</button>
 
     </nav>
 
-    <!-- 試合画面 -->
-
     <section id="play" class="view">
 
-      <div class="sectionhead">
-
-        <div>
-
-          <p class="eyebrow">GAME MODE</p>
-
-          <h1>選手を選択</h1>
-
-        </div>
-
-        <button id="sync" class="secondary">
-
-          試合前同期
-
-        </button>
-
-      </div>
-
-      <div id="players" class="playergrid">
-
-        <p class="muted">選手データを読み込んでいます…</p>
-
-      </div>
-
-      <!-- 再生状況 -->
+      <!-- 固定する再生状況 -->
 
       <div class="now panel">
 
@@ -176,6 +130,26 @@
 
       </div>
 
+      <div class="sectionhead">
+
+        <div>
+
+          <p class="eyebrow">GAME MODE</p>
+
+          <h1>選手を選択</h1>
+
+        </div>
+
+        <button id="sync" class="secondary">試合前同期</button>
+
+      </div>
+
+      <div id="players" class="playergrid">
+
+        <p class="muted">選手データを読み込んでいます…</p>
+
+      </div>
+
       <p class="hint">
 
         ※通常曲・チャンス曲を選んで再生できます。
@@ -185,8 +159,6 @@
       </p>
 
     </section>
-
-    <!-- 管理画面 -->
 
     <section id="manage" class="view hidden">
 
@@ -200,23 +172,15 @@
 
         </div>
 
-        <button id="logout" class="secondary">
-
-          ログアウト
-
-        </button>
+        <button id="logout" class="secondary">ログアウト</button>
 
       </div>
-
-      <!-- 選手登録・編集 -->
 
       <div class="panel">
 
         <h2>選手を登録・編集</h2>
 
         <input type="hidden" id="editid">
-
-        <!-- 選手情報 -->
 
         <div class="formgrid">
 
@@ -238,8 +202,6 @@
 
         </div>
 
-        <!-- 通常曲 -->
-
         <div class="song-section">
 
           <h2>通常曲</h2>
@@ -256,15 +218,7 @@
 
             音源ファイル（MP3 / M4A）
 
-            <input
-
-              id="audiofile"
-
-              type="file"
-
-              accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a"
-
-            >
+            <input id="audiofile" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a">
 
           </label>
 
@@ -294,15 +248,9 @@
 
           </div>
 
-          <button id="preview" class="secondary">
-
-            通常曲を試聴
-
-          </button>
+          <button id="preview" class="secondary">通常曲を試聴</button>
 
         </div>
-
-        <!-- チャンス曲 -->
 
         <div class="song-section">
 
@@ -320,15 +268,7 @@
 
             音源ファイル（MP3 / M4A）
 
-            <input
-
-              id="chanceAudiofile"
-
-              type="file"
-
-              accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a"
-
-            >
+            <input id="chanceAudiofile" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a">
 
           </label>
 
@@ -358,15 +298,9 @@
 
           </div>
 
-          <button id="chancePreview" class="secondary">
-
-            チャンス曲を試聴
-
-          </button>
+          <button id="chancePreview" class="secondary">チャンス曲を試聴</button>
 
         </div>
-
-        <!-- 保存 -->
 
         <div class="actions">
 
@@ -377,8 +311,6 @@
         <p id="manageMsg" class="muted"></p>
 
       </div>
-
-      <!-- 登録済み選手 -->
 
       <div class="panel">
 
@@ -392,15 +324,9 @@
 
   </main>
 
-  <!-- 音源再生 -->
-
   <audio id="audio" preload="metadata"></audio>
 
-  <!-- Supabase -->
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- アプリ本体 -->
 
   <script src="app.js"></script>
 
