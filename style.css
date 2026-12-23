@@ -557,3 +557,11 @@ input[type="file"] {
   }
 
 }
+
+#play > .now {
+
+  display: flex !important;
+
+  visibility: visible !important;
+
+}
