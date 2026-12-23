@@ -20,6 +20,48 @@
 
   <link rel="stylesheet" href="style.css">
 
+  <style>
+
+    #play > .now {
+
+      display: flex !important;
+
+      visibility: visible !important;
+
+      position: sticky !important;
+
+      top: 64px !important;
+
+      z-index: 30 !important;
+
+      width: calc(100% + 28px);
+
+      margin: -18px -14px 18px;
+
+      padding: 13px 17px;
+
+      background: #ffffff;
+
+      border-radius: 0 0 16px 16px;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+      box-shadow: 0 4px 12px #14283d18;
+
+    }
+
+    #play > .now h2 {
+
+      margin: 0 0 5px;
+
+    }
+
+  </style>
+
 </head>
 
 <body>
@@ -104,9 +146,7 @@
 
     <section id="play" class="view">
 
-      <!-- 固定する再生状況 -->
-
-      <div class="now panel">
+      <div class="now panel" style="display:flex !important; visibility:visible !important;">
 
         <div>
 
