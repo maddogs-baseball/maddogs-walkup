@@ -1,4 +1,4 @@
-const CACHE = 'maddogs-shell-v4';
+const CACHE = 'maddogs-shell-v5';
 
 const ASSETS = [
 
