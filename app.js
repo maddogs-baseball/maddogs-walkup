@@ -496,8 +496,6 @@ function songFields(mode) {
 
 }
 
-// 曲名と音源の登録状態を表示する
-
 function songDisplay(p, mode) {
 
   const f = songFields(mode);
@@ -517,8 +515,6 @@ function songDisplay(p, mode) {
   return name || '曲名未入力';
 
 }
-
-// 試合画面・管理画面を更新する
 
 function render() {
 
@@ -566,15 +562,9 @@ function render() {
 
       : ['先発登板', 'リリーフ登板'];
 
-    // 選手ごとの曲名を表示
-
     const summary = document.createElement('div');
 
     summary.className = 'psong';
-
-    const a = songFields(keys[0]);
-
-    const b = songFields(keys[1]);
 
     summary.textContent =
 
@@ -613,8 +603,6 @@ function render() {
     $('players').appendChild(card);
 
   });
-
-  // 管理画面：全4種類の曲名を表示
 
   $('adminlist').innerHTML = '';
 
@@ -732,6 +720,8 @@ function esc(s) {
 
 }
 
+// キャッシュを優先して音源を取得する
+
 async function getAudio(p, mode) {
 
   const f = songFields(mode);
@@ -747,6 +737,26 @@ async function getAudio(p, mode) {
     throw Error('この曲は登録されていません。');
 
   }
+
+  // ① まずiPhone内のキャッシュを確認
+
+  try {
+
+    const cachedBlob = await cacheGet(cacheKey);
+
+    if (cachedBlob) {
+
+      return URL.createObjectURL(cachedBlob);
+
+    }
+
+  } catch (e) {
+
+    console.error('キャッシュ読み込み失敗:', e);
+
+  }
+
+  // ② キャッシュがなければSupabaseから取得
 
   if (navigator.onLine && sb && user) {
 
@@ -768,15 +778,11 @@ async function getAudio(p, mode) {
 
   }
 
-  const blob = await cacheGet(cacheKey);
+  throw Error(
 
-  if (blob) {
+    '音源を取得できません。試合前同期またはネット接続を確認してください。'
 
-    return URL.createObjectURL(blob);
-
-  }
-
-  throw Error('音源を取得できません。ネット接続を確認してください。');
+  );
 
 }
 
@@ -869,6 +875,8 @@ function stop() {
 }
 
 $('stop').onclick = stop;
+
+// 試合前同期
 
 $('sync').onclick = async () => {
 
