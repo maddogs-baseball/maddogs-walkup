@@ -1,5 +1,3 @@
-
-
 const $ = id => document.getElementById(id);
 
 const audio = $('audio');
@@ -23,6 +21,18 @@ const DB = 'maddogs-audio-v1';
 const STORE = 'tracks';
 
 const BUCKET = 'maddogs-songs';
+
+function isPitcherMode(mode) {
+
+  return mode === 'starter' || mode === 'relief';
+
+}
+
+function defaultDuration(mode) {
+
+  return isPitcherMode(mode) ? 90 : 20;
+
+}
 
 function dbopen() {
 
@@ -750,7 +760,11 @@ async function play(p, mode) {
 
     const start = p[f.start];
 
-    const duration = p[f.duration];
+    const seconds = isPitcherMode(mode)
+
+      ? 90
+
+      : Number(p[f.duration] || 20);
 
     $('nowname').textContent =
 
@@ -777,8 +791,6 @@ async function play(p, mode) {
     audio.currentTime = Number(start || 0);
 
     await audio.play();
-
-    const seconds = Number(duration || 20);
 
     status(f.label + 'を再生中 ・ ' + seconds + '秒');
 
@@ -1032,7 +1044,11 @@ $('saveplayer').onclick = async () => {
 
       start: Number($(startId).value || 0),
 
-      duration: Number($(durationId).value || 20),
+      duration: isPitcherMode(mode)
+
+        ? 90
+
+        : Number($(durationId).value || 20),
 
       file
 
@@ -1070,7 +1086,7 @@ $('saveplayer').onclick = async () => {
 
     starter_chorus_start_seconds: values.starter.start,
 
-    starter_playback_seconds: values.starter.duration,
+    starter_playback_seconds: 90,
 
     relief_song_name: values.relief.name,
 
@@ -1078,7 +1094,7 @@ $('saveplayer').onclick = async () => {
 
     relief_chorus_start_seconds: values.relief.start,
 
-    relief_playback_seconds: values.relief.duration
+    relief_playback_seconds: 90
 
   };
 
@@ -1150,7 +1166,11 @@ function edit(p) {
 
     $(startId).value = p[startKey] ?? 0;
 
-    $(durationId).value = p[durationKey] || 20;
+    $(durationId).value = isPitcherMode(mode)
+
+      ? 90
+
+      : (p[durationKey] || 20);
 
     $(fileId).value = '';
 
@@ -1186,7 +1206,7 @@ function clearForm() {
 
     $(startId).value = 0;
 
-    $(durationId).value = 20;
+    $(durationId).value = defaultDuration(mode);
 
   }
 
@@ -1218,7 +1238,7 @@ async function remove(p) {
 
 }
 
-async function previewTrack(fileId, startId, durationId) {
+async function previewTrack(fileId, startId, durationId, mode) {
 
   const f = $(fileId).files[0];
 
@@ -1252,11 +1272,17 @@ async function previewTrack(fileId, startId, durationId) {
 
       await audio.play();
 
+      const seconds = isPitcherMode(mode)
+
+        ? 90
+
+        : Number($(durationId).value || 20);
+
       stopTimer = setTimeout(
 
         () => audio.pause(),
 
-        Number($(durationId).value || 20) * 1000
+        seconds * 1000
 
       );
 
@@ -1272,19 +1298,19 @@ async function previewTrack(fileId, startId, durationId) {
 
 $('preview').onclick = () =>
 
-  previewTrack('audiofile', 'start', 'duration');
+  previewTrack('audiofile', 'start', 'duration', 'normal');
 
 $('chancePreview').onclick = () =>
 
-  previewTrack('chanceAudiofile', 'chanceStart', 'chanceDuration');
+  previewTrack('chanceAudiofile', 'chanceStart', 'chanceDuration', 'chance');
 
 $('starterPreview').onclick = () =>
 
-  previewTrack('starterAudiofile', 'starterStart', 'starterDuration');
+  previewTrack('starterAudiofile', 'starterStart', 'starterDuration', 'starter');
 
 $('reliefPreview').onclick = () =>
 
-  previewTrack('reliefAudiofile', 'reliefStart', 'reliefDuration');
+  previewTrack('reliefAudiofile', 'reliefStart', 'reliefDuration', 'relief');
 
 document.querySelectorAll('.tab').forEach(b => {
 
