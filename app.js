@@ -14,13 +14,15 @@ let current = null;
 
 let stopTimer = null;
 
+let playMode = 'batter';
+
+let activeObjectUrl = null;
+
 const DB = 'maddogs-audio-v1';
 
 const STORE = 'tracks';
 
 const BUCKET = 'maddogs-songs';
-
-// IndexedDBを開く
 
 function dbopen() {
 
@@ -46,8 +48,6 @@ function dbopen() {
 
 }
 
-// 音源をiPhone内に保存
-
 async function cachePut(id, blob) {
 
   const d = await dbopen();
@@ -58,15 +58,25 @@ async function cachePut(id, blob) {
 
     t.objectStore(STORE).put(blob, id);
 
-    t.oncomplete = res;
+    t.oncomplete = () => {
 
-    t.onerror = () => rej(t.error);
+      d.close();
+
+      res();
+
+    };
+
+    t.onerror = () => {
+
+      d.close();
+
+      rej(t.error);
+
+    };
 
   });
 
 }
-
-// iPhone内の音源を取得
 
 async function cacheGet(id) {
 
@@ -76,15 +86,27 @@ async function cacheGet(id) {
 
     const r = d.transaction(STORE).objectStore(STORE).get(id);
 
-    r.onsuccess = () => res(r.result);
+    r.onsuccess = () => {
 
-    r.onerror = () => rej(r.error);
+      const value = r.result;
+
+      d.close();
+
+      res(value);
+
+    };
+
+    r.onerror = () => {
+
+      d.close();
+
+      rej(r.error);
+
+    };
 
   });
 
 }
-
-// Supabase接続情報
 
 function cfg() {
 
@@ -112,8 +134,6 @@ function status(t) {
 
 }
 
-// ONLINE / OFFLINE表示
-
 function setNet() {
 
   $('net').textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
@@ -127,8 +147,6 @@ window.addEventListener('online', setNet);
 window.addEventListener('offline', setNet);
 
 setNet();
-
-// Supabaseのデータをアプリ用に変換
 
 function normalizePlayer(p) {
 
@@ -154,13 +172,27 @@ function normalizePlayer(p) {
 
     chance_start_sec: p.chance_chorus_start_seconds,
 
-    chance_duration_sec: p.chance_playback_seconds
+    chance_duration_sec: p.chance_playback_seconds,
+
+    starter_song_name: p.starter_song_name || '',
+
+    starter_audio_path: p.starter_storage_path,
+
+    starter_start_sec: p.starter_chorus_start_seconds,
+
+    starter_duration_sec: p.starter_playback_seconds,
+
+    relief_song_name: p.relief_song_name || '',
+
+    relief_audio_path: p.relief_storage_path,
+
+    relief_start_sec: p.relief_chorus_start_seconds,
+
+    relief_duration_sec: p.relief_playback_seconds
 
   };
 
 }
-
-// 初期表示
 
 function init() {
 
@@ -252,8 +284,6 @@ function init() {
 
 }
 
-// 接続情報を保存
-
 $('saveconfig').onclick = () => {
 
   localStorage.setItem('maddogs-sb', JSON.stringify({
@@ -267,8 +297,6 @@ $('saveconfig').onclick = () => {
   location.reload();
 
 };
-
-// 管理者ログイン
 
 $('login').onclick = async () => {
 
@@ -294,8 +322,6 @@ $('login').onclick = async () => {
 
 };
 
-// ログアウト
-
 $('logout').onclick = async () => {
 
   await sb.auth.signOut();
@@ -317,8 +343,6 @@ async function afterLogin() {
   await loadRows();
 
 }
-
-// 選手情報を読み込む
 
 async function loadRows() {
 
@@ -390,7 +414,77 @@ async function loadRows() {
 
 }
 
-// 画面表示
+function songFields(mode) {
+
+  if (mode === 'starter') {
+
+    return {
+
+      path: 'starter_audio_path',
+
+      name: 'starter_song_name',
+
+      start: 'starter_start_sec',
+
+      duration: 'starter_duration_sec',
+
+      label: '先発登板曲'
+
+    };
+
+  }
+
+  if (mode === 'relief') {
+
+    return {
+
+      path: 'relief_audio_path',
+
+      name: 'relief_song_name',
+
+      start: 'relief_start_sec',
+
+      duration: 'relief_duration_sec',
+
+      label: 'リリーフ登板曲'
+
+    };
+
+  }
+
+  if (mode === 'chance') {
+
+    return {
+
+      path: 'chance_audio_path',
+
+      name: 'chance_song_name',
+
+      start: 'chance_start_sec',
+
+      duration: 'chance_duration_sec',
+
+      label: 'チャンス曲'
+
+    };
+
+  }
+
+  return {
+
+    path: 'audio_path',
+
+    name: 'song_name',
+
+    start: 'start_sec',
+
+    duration: 'duration_sec',
+
+    label: '通常曲'
+
+  };
+
+}
 
 function render() {
 
@@ -422,49 +516,67 @@ function render() {
 
     name.textContent = p.name;
 
-    const song = document.createElement('div');
-
-    song.className = 'psong';
-
-    song.textContent =
-
-      '通常：' + (p.audio_path ? '登録済み' : '未登録') +
-
-      ' ／ チャンス：' + (p.chance_audio_path ? '登録済み' : '未登録');
-
     const buttons = document.createElement('div');
 
     buttons.className = 'playbuttons';
 
-    const normal = document.createElement('button');
+    const keys = playMode === 'batter'
 
-    normal.className = 'mini';
+      ? ['normal', 'chance']
 
-    normal.textContent = '通常';
+      : ['starter', 'relief'];
 
-    normal.disabled = !p.audio_path;
+    const labels = playMode === 'batter'
 
-    normal.onclick = () => play(p, 'normal');
+      ? ['通常', 'チャンス']
 
-    const chance = document.createElement('button');
+      : ['先発登板', 'リリーフ登板'];
 
-    chance.className = 'mini chance';
+    const summary = document.createElement('div');
 
-    chance.textContent = 'チャンス';
+    summary.className = 'psong';
 
-    chance.disabled = !p.chance_audio_path;
+    const a = songFields(keys[0]);
 
-    chance.onclick = () => play(p, 'chance');
+    const b = songFields(keys[1]);
 
-    buttons.append(normal, chance);
+    summary.textContent =
 
-    card.append(number, name, song, buttons);
+      labels[0] + '：' + (p[a.path] ? '登録済み' : '未登録') +
+
+      ' ／ ' +
+
+      labels[1] + '：' + (p[b.path] ? '登録済み' : '未登録');
+
+    keys.forEach((mode, i) => {
+
+      const f = songFields(mode);
+
+      const btn = document.createElement('button');
+
+      btn.className =
+
+        mode === 'chance' || mode === 'relief'
+
+          ? 'mini chance'
+
+          : 'mini';
+
+      btn.textContent = labels[i];
+
+      btn.disabled = !p[f.path];
+
+      btn.onclick = () => play(p, mode);
+
+      buttons.appendChild(btn);
+
+    });
+
+    card.append(number, name, summary, buttons);
 
     $('players').appendChild(card);
 
   });
-
-  // 管理画面の選手一覧
 
   $('adminlist').innerHTML = '';
 
@@ -488,7 +600,11 @@ function render() {
 
       '通常：' + (p.audio_path ? '登録済み' : '未登録') +
 
-      ' ／ チャンス：' + (p.chance_audio_path ? '登録済み' : '未登録');
+      ' ／ チャンス：' + (p.chance_audio_path ? '登録済み' : '未登録') +
+
+      ' ／ 先発：' + (p.starter_audio_path ? '登録済み' : '未登録') +
+
+      ' ／ リリーフ：' + (p.relief_audio_path ? '登録済み' : '未登録');
 
     grow.append(strong, small);
 
@@ -516,7 +632,33 @@ function render() {
 
 }
 
-// HTML表示用の文字処理
+function setPlayMode(mode) {
+
+  playMode = mode;
+
+  $('batterMode').classList.toggle('active', mode === 'batter');
+
+  $('pitcherMode').classList.toggle('active', mode === 'pitcher');
+
+  $('playHeading').textContent =
+
+    mode === 'batter' ? '打者を選択' : '投手を選択';
+
+  $('playHint').textContent =
+
+    mode === 'batter'
+
+      ? '※通常曲・チャンス曲を選んで再生できます。'
+
+      : '※先発登板・リリーフ登板の曲を選んで再生できます。';
+
+  render();
+
+}
+
+$('batterMode').onclick = () => setPlayMode('batter');
+
+$('pitcherMode').onclick = () => setPlayMode('pitcher');
 
 function esc(s) {
 
@@ -536,15 +678,15 @@ function esc(s) {
 
 }
 
-// 曲種に応じた音源を取得
-
 async function getAudio(p, mode) {
 
-  const isChance = mode === 'chance';
+  const f = songFields(mode);
 
-  const path = isChance ? p.chance_audio_path : p.audio_path;
+  const path = p[f.path];
 
-  const cacheKey = isChance ? p.id + ':chance' : p.id;
+  const cacheKey =
+
+    p.id + (mode === 'normal' ? '' : ':' + mode);
 
   if (!path) {
 
@@ -584,31 +726,31 @@ async function getAudio(p, mode) {
 
 }
 
-// 曲を再生
-
 async function play(p, mode) {
 
   try {
 
     clearTimeout(stopTimer);
 
-    if (current) audio.pause();
+    audio.pause();
+
+    if (activeObjectUrl) {
+
+      URL.revokeObjectURL(activeObjectUrl);
+
+      activeObjectUrl = null;
+
+    }
 
     current = p;
 
-    const isChance = mode === 'chance';
+    const f = songFields(mode);
 
-    const start = isChance ? p.chance_start_sec : p.start_sec;
+    const songName = p[f.name];
 
-    const duration = isChance ? p.chance_duration_sec : p.duration_sec;
+    const start = p[f.start];
 
-    const songName = isChance
-
-      ? p.chance_song_name
-
-      : p.song_name;
-
-    const modeName = isChance ? 'チャンス曲' : '通常曲';
+    const duration = p[f.duration];
 
     $('nowname').textContent =
 
@@ -618,9 +760,9 @@ async function play(p, mode) {
 
     status('音源を準備中…');
 
-    const url = await getAudio(p, mode);
+    activeObjectUrl = await getAudio(p, mode);
 
-    audio.src = url;
+    audio.src = activeObjectUrl;
 
     await new Promise((res, rej) => {
 
@@ -638,7 +780,7 @@ async function play(p, mode) {
 
     const seconds = Number(duration || 20);
 
-    status(modeName + 'を再生中 ・ ' + seconds + '秒');
+    status(f.label + 'を再生中 ・ ' + seconds + '秒');
 
     $('stop').disabled = false;
 
@@ -656,8 +798,6 @@ async function play(p, mode) {
 
 }
 
-// 再生停止
-
 function stop() {
 
   clearTimeout(stopTimer);
@@ -673,8 +813,6 @@ function stop() {
 }
 
 $('stop').onclick = stop;
-
-// 試合前同期
 
 $('sync').onclick = async () => {
 
@@ -696,7 +834,11 @@ $('sync').onclick = async () => {
 
       { path: p.audio_path, key: p.id },
 
-      { path: p.chance_audio_path, key: p.id + ':chance' }
+      { path: p.chance_audio_path, key: p.id + ':chance' },
+
+      { path: p.starter_audio_path, key: p.id + ':starter' },
+
+      { path: p.relief_audio_path, key: p.id + ':relief' }
 
     ];
 
@@ -732,7 +874,63 @@ $('sync').onclick = async () => {
 
 };
 
-// 選手・音源の保存
+function formIds(mode) {
+
+  const map = {
+
+    normal: [
+
+      'songname',
+
+      'audiofile',
+
+      'start',
+
+      'duration'
+
+    ],
+
+    chance: [
+
+      'chanceSongname',
+
+      'chanceAudiofile',
+
+      'chanceStart',
+
+      'chanceDuration'
+
+    ],
+
+    starter: [
+
+      'starterSongname',
+
+      'starterAudiofile',
+
+      'starterStart',
+
+      'starterDuration'
+
+    ],
+
+    relief: [
+
+      'reliefSongname',
+
+      'reliefAudiofile',
+
+      'reliefStart',
+
+      'reliefDuration'
+
+    ]
+
+  };
+
+  return map[mode];
+
+}
 
 $('saveplayer').onclick = async () => {
 
@@ -758,75 +956,87 @@ $('saveplayer').onclick = async () => {
 
   const old = rows.find(x => x.id === id);
 
-  let normalPath = old?.audio_path || null;
+  const values = {};
 
-  let chancePath = old?.chance_audio_path || null;
+  const configs = [
 
-  const normalFile = $('audiofile').files[0];
+    ['normal', 'audio_path'],
 
-  const chanceFile = $('chanceAudiofile').files[0];
+    ['chance', 'chance_audio_path'],
 
-  // 通常曲をアップロード
+    ['starter', 'starter_audio_path'],
 
-  if (normalFile) {
+    ['relief', 'relief_audio_path']
 
-    const ext = normalFile.name.toLowerCase().endsWith('.m4a')
+  ];
 
-      ? 'm4a' : 'mp3';
+  for (const [mode, pathKey] of configs) {
 
-    normalPath = `${id}/normal-${Date.now()}.${ext}`;
+    const [nameId, fileId, startId, durationId] = formIds(mode);
 
-    const { error } = await sb.storage
+    let path = old?.[pathKey] || null;
 
-      .from(BUCKET)
+    const file = $(fileId).files[0];
 
-      .upload(normalPath, normalFile, {
+    if (file) {
 
-        upsert: true,
+      const ext = file.name.toLowerCase().endsWith('.m4a')
 
-        contentType: normalFile.type || 'audio/mpeg'
+        ? 'm4a'
 
-      });
+        : 'mp3';
 
-    if (error) {
+      path = `${id}/${mode}-${Date.now()}.${ext}`;
 
-      setMsg('通常曲の保存に失敗：' + error.message);
+      const { error } = await sb.storage
 
-      return;
+        .from(BUCKET)
 
-    }
+        .upload(path, file, {
 
-  }
+          upsert: true,
 
-  // チャンス曲をアップロード
+          contentType: file.type ||
 
-  if (chanceFile) {
+            (ext === 'm4a' ? 'audio/mp4' : 'audio/mpeg')
 
-    const ext = chanceFile.name.toLowerCase().endsWith('.m4a')
+        });
 
-      ? 'm4a' : 'mp3';
+      if (error) {
 
-    chancePath = `${id}/chance-${Date.now()}.${ext}`;
+        const label = {
 
-    const { error } = await sb.storage
+          normal: '通常曲',
 
-      .from(BUCKET)
+          chance: 'チャンス曲',
 
-      .upload(chancePath, chanceFile, {
+          starter: '先発曲',
 
-        upsert: true,
+          relief: 'リリーフ曲'
 
-        contentType: chanceFile.type || 'audio/mpeg'
+        }[mode];
 
-      });
+        setMsg(label + 'の保存に失敗：' + error.message);
 
-    if (error) {
+        return;
 
-      setMsg('チャンス曲の保存に失敗：' + error.message);
-
-      return;
+      }
 
     }
+
+    values[mode] = {
+
+      path,
+
+      name: $(nameId).value.trim(),
+
+      start: Number($(startId).value || 0),
+
+      duration: Number($(durationId).value || 20),
+
+      file
+
+    };
 
   }
 
@@ -838,25 +1048,45 @@ $('saveplayer').onclick = async () => {
 
     player_name: name,
 
-    song_name: $('songname').value.trim(),
+    song_name: values.normal.name,
 
-    storage_path: normalPath,
+    storage_path: values.normal.path,
 
-    chorus_start_seconds: Number($('start').value || 0),
+    chorus_start_seconds: values.normal.start,
 
-    playback_seconds: Number($('duration').value || 20),
+    playback_seconds: values.normal.duration,
 
-    chance_song_name: $('chanceSongname').value.trim(),
+    chance_song_name: values.chance.name,
 
-    chance_storage_path: chancePath,
+    chance_storage_path: values.chance.path,
 
-    chance_chorus_start_seconds: Number($('chanceStart').value || 0),
+    chance_chorus_start_seconds: values.chance.start,
 
-    chance_playback_seconds: Number($('chanceDuration').value || 20)
+    chance_playback_seconds: values.chance.duration,
+
+    starter_song_name: values.starter.name,
+
+    starter_storage_path: values.starter.path,
+
+    starter_chorus_start_seconds: values.starter.start,
+
+    starter_playback_seconds: values.starter.duration,
+
+    relief_song_name: values.relief.name,
+
+    relief_storage_path: values.relief.path,
+
+    relief_chorus_start_seconds: values.relief.start,
+
+    relief_playback_seconds: values.relief.duration
 
   };
 
-  const { error } = await sb.from('players').upsert(payload);
+  const { error } = await sb
+
+    .from('players')
+
+    .upsert(payload);
 
   if (error) {
 
@@ -866,17 +1096,21 @@ $('saveplayer').onclick = async () => {
 
   }
 
-  // 新しい音源をiPhone内にも保存
+  for (const mode of ['normal', 'chance', 'starter', 'relief']) {
 
-  if (normalFile) {
+    const v = values[mode];
 
-    await cachePut(id, normalFile);
+    if (v.file) {
 
-  }
+      await cachePut(
 
-  if (chanceFile) {
+        id + (mode === 'normal' ? '' : ':' + mode),
 
-    await cachePut(id + ':chance', chanceFile);
+        v.file
+
+      );
+
+    }
 
   }
 
@@ -888,8 +1122,6 @@ $('saveplayer').onclick = async () => {
 
 };
 
-// 選手編集
-
 function edit(p) {
 
   $('editid').value = p.id;
@@ -898,21 +1130,31 @@ function edit(p) {
 
   $('name').value = p.name;
 
-  $('songname').value = p.song_name || '';
+  const mapping = [
 
-  $('start').value = p.start_sec ?? 0;
+    ['normal', 'song_name', 'start_sec', 'duration_sec'],
 
-  $('duration').value = p.duration_sec || 20;
+    ['chance', 'chance_song_name', 'chance_start_sec', 'chance_duration_sec'],
 
-  $('chanceSongname').value = p.chance_song_name || '';
+    ['starter', 'starter_song_name', 'starter_start_sec', 'starter_duration_sec'],
 
-  $('chanceStart').value = p.chance_start_sec ?? 0;
+    ['relief', 'relief_song_name', 'relief_start_sec', 'relief_duration_sec']
 
-  $('chanceDuration').value = p.chance_duration_sec || 20;
+  ];
 
-  $('audiofile').value = '';
+  for (const [mode, nameKey, startKey, durationKey] of mapping) {
 
-  $('chanceAudiofile').value = '';
+    const [nameId, fileId, startId, durationId] = formIds(mode);
+
+    $(nameId).value = p[nameKey] || '';
+
+    $(startId).value = p[startKey] ?? 0;
+
+    $(durationId).value = p[durationKey] || 20;
+
+    $(fileId).value = '';
+
+  }
 
   setMsg('編集内容を入力してください。');
 
@@ -926,8 +1168,6 @@ function edit(p) {
 
 }
 
-// フォーム初期化
-
 function clearForm() {
 
   $('editid').value = '';
@@ -936,25 +1176,21 @@ function clearForm() {
 
   $('name').value = '';
 
-  $('songname').value = '';
+  for (const mode of ['normal', 'chance', 'starter', 'relief']) {
 
-  $('start').value = 0;
+    const [nameId, fileId, startId, durationId] = formIds(mode);
 
-  $('duration').value = 20;
+    $(nameId).value = '';
 
-  $('audiofile').value = '';
+    $(fileId).value = '';
 
-  $('chanceSongname').value = '';
+    $(startId).value = 0;
 
-  $('chanceStart').value = 0;
+    $(durationId).value = 20;
 
-  $('chanceDuration').value = 20;
-
-  $('chanceAudiofile').value = '';
+  }
 
 }
-
-// 選手削除
 
 async function remove(p) {
 
@@ -982,24 +1218,6 @@ async function remove(p) {
 
 }
 
-// 通常曲の試聴
-
-$('preview').onclick = async () => {
-
-  await previewTrack('audiofile', 'start', 'duration');
-
-};
-
-// チャンス曲の試聴
-
-$('chancePreview').onclick = async () => {
-
-  await previewTrack('chanceAudiofile', 'chanceStart', 'chanceDuration');
-
-};
-
-// 選択した音源を試聴
-
 async function previewTrack(fileId, startId, durationId) {
 
   const f = $(fileId).files[0];
@@ -1016,7 +1234,15 @@ async function previewTrack(fileId, startId, durationId) {
 
   audio.pause();
 
-  audio.src = URL.createObjectURL(f);
+  if (activeObjectUrl) {
+
+    URL.revokeObjectURL(activeObjectUrl);
+
+  }
+
+  activeObjectUrl = URL.createObjectURL(f);
+
+  audio.src = activeObjectUrl;
 
   audio.onloadedmetadata = async () => {
 
@@ -1044,7 +1270,21 @@ async function previewTrack(fileId, startId, durationId) {
 
 }
 
-// タブ切り替え
+$('preview').onclick = () =>
+
+  previewTrack('audiofile', 'start', 'duration');
+
+$('chancePreview').onclick = () =>
+
+  previewTrack('chanceAudiofile', 'chanceStart', 'chanceDuration');
+
+$('starterPreview').onclick = () =>
+
+  previewTrack('starterAudiofile', 'starterStart', 'starterDuration');
+
+$('reliefPreview').onclick = () =>
+
+  previewTrack('reliefAudiofile', 'reliefStart', 'reliefDuration');
 
 document.querySelectorAll('.tab').forEach(b => {
 
@@ -1064,8 +1304,6 @@ document.querySelectorAll('.tab').forEach(b => {
 
 });
 
-// Service Worker
-
 if ('serviceWorker' in navigator) {
 
   window.addEventListener('load', () => {
@@ -1075,7 +1313,5 @@ if ('serviceWorker' in navigator) {
   });
 
 }
-
-// 起動
 
 init();
