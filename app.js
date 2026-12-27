@@ -496,6 +496,30 @@ function songFields(mode) {
 
 }
 
+// 曲名と音源の登録状態を表示する
+
+function songDisplay(p, mode) {
+
+  const f = songFields(mode);
+
+  const name = String(p[f.name] || '').trim();
+
+  if (!p[f.path]) {
+
+    return name
+
+      ? name + '（音源未登録）'
+
+      : '未登録';
+
+  }
+
+  return name || '曲名未入力';
+
+}
+
+// 試合画面・管理画面を更新する
+
 function render() {
 
   $('players').innerHTML = '';
@@ -524,7 +548,7 @@ function render() {
 
     name.className = 'pname';
 
-    name.textContent = p.name;
+    name.textContent = p.name || '';
 
     const buttons = document.createElement('div');
 
@@ -542,6 +566,8 @@ function render() {
 
       : ['先発登板', 'リリーフ登板'];
 
+    // 選手ごとの曲名を表示
+
     const summary = document.createElement('div');
 
     summary.className = 'psong';
@@ -552,11 +578,11 @@ function render() {
 
     summary.textContent =
 
-      labels[0] + '：' + (p[a.path] ? '登録済み' : '未登録') +
+      labels[0] + '曲：' + songDisplay(p, keys[0]) +
 
       ' ／ ' +
 
-      labels[1] + '：' + (p[b.path] ? '登録済み' : '未登録');
+      labels[1] + '曲：' + songDisplay(p, keys[1]);
 
     keys.forEach((mode, i) => {
 
@@ -588,6 +614,8 @@ function render() {
 
   });
 
+  // 管理画面：全4種類の曲名を表示
+
   $('adminlist').innerHTML = '';
 
   rows.forEach(p => {
@@ -604,19 +632,35 @@ function render() {
 
     strong.textContent = '#' + p.number + ' ' + p.name;
 
-    const small = document.createElement('small');
+    const songList = document.createElement('div');
 
-    small.textContent =
+    songList.className = 'admin-songs';
 
-      '通常：' + (p.audio_path ? '登録済み' : '未登録') +
+    const songLabels = [
 
-      ' ／ チャンス：' + (p.chance_audio_path ? '登録済み' : '未登録') +
+      ['通常曲', 'normal'],
 
-      ' ／ 先発：' + (p.starter_audio_path ? '登録済み' : '未登録') +
+      ['チャンス曲', 'chance'],
 
-      ' ／ リリーフ：' + (p.relief_audio_path ? '登録済み' : '未登録');
+      ['先発登板曲', 'starter'],
 
-    grow.append(strong, small);
+      ['リリーフ登板曲', 'relief']
+
+    ];
+
+    songLabels.forEach(([label, mode]) => {
+
+      const line = document.createElement('small');
+
+      line.className = 'admin-song-line';
+
+      line.textContent = label + '：' + songDisplay(p, mode);
+
+      songList.appendChild(line);
+
+    });
+
+    grow.append(strong, songList);
 
     const editButton = document.createElement('button');
 
