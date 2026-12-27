@@ -96,8 +96,6 @@
 
     }
 
-    /* 試合画面の選手別曲名 */
-
     .psong {
 
       display:block;
@@ -121,8 +119,6 @@
       overflow-wrap:anywhere;
 
     }
-
-    /* 管理画面の曲名一覧 */
 
     .admin-songs {
 
@@ -551,6 +547,126 @@
   <audio id="audio" preload="metadata"></audio>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- 音楽ファイルのタグ情報読み取り -->
+
+  <script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.5/dist/jsmediatags.min.js"></script>
+
+  <!-- 曲名自動取得 -->
+
+  <script>
+
+    (() => {
+
+      const pairs = [
+
+        ['audiofile', 'songname'],
+
+        ['chanceAudiofile', 'chanceSongname'],
+
+        ['starterAudiofile', 'starterSongname'],
+
+        ['reliefAudiofile', 'reliefSongname']
+
+      ];
+
+      function filenameTitle(file) {
+
+        return file.name
+
+          .replace(/\.(mp3|m4a)$/i, '')
+
+          .replace(/^\d+[\s._-]+/, '')
+
+          .trim();
+
+      }
+
+      function readTitle(file, callback) {
+
+        const fallback = filenameTitle(file);
+
+        if (!window.jsmediatags) {
+
+          callback(fallback);
+
+          return;
+
+        }
+
+        window.jsmediatags.read(file, {
+
+          onSuccess: result => {
+
+            const tags = result.tags || {};
+
+            const title =
+
+              tags.title ||
+
+              tags.TIT2?.data ||
+
+              tags['©nam']?.data ||
+
+              '';
+
+            callback(
+
+              typeof title === 'string' && title.trim()
+
+                ? title.trim()
+
+                : fallback
+
+            );
+
+          },
+
+          onError: () => {
+
+            callback(fallback);
+
+          }
+
+        });
+
+      }
+
+      pairs.forEach(([fileId, titleId]) => {
+
+        const fileInput = document.getElementById(fileId);
+
+        const titleInput = document.getElementById(titleId);
+
+        if (!fileInput || !titleInput) return;
+
+        let readNumber = 0;
+
+        fileInput.addEventListener('change', () => {
+
+          const file = fileInput.files?.[0];
+
+          if (!file) return;
+
+          const thisRead = ++readNumber;
+
+          titleInput.value = '曲名を読み取り中…';
+
+          readTitle(file, title => {
+
+            if (thisRead !== readNumber) return;
+
+            titleInput.value = title;
+
+          });
+
+        });
+
+      });
+
+    })();
+
+  </script>
 
   <script src="app.js"></script>
 
