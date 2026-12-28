@@ -565,3 +565,79 @@ input[type="file"] {
   visibility: visible !important;
 
 }
+
+/* MADDOGS GAME MODE BUTTONS */
+
+#batterMode,
+
+#pitcherMode {
+
+  flex: 1;
+
+  min-height: 62px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 9px;
+
+  border-radius: 12px;
+
+  font-size: 14px;
+
+  font-weight: 800;
+
+  transition: background .2s, color .2s, opacity .2s;
+
+}
+
+/* 打者アイコン：バット＋ボール */
+
+#batterMode::before {
+
+  content: "🏏";
+
+  font-size: 25px;
+
+}
+
+/* 投手アイコン：グローブ＋ボール */
+
+#pitcherMode::before {
+
+  content: "🧤⚾";
+
+  font-size: 23px;
+
+}
+
+/* 選択中 */
+
+#batterMode.active,
+
+#pitcherMode.active {
+
+  background: #b62e3b;
+
+  color: #ffffff;
+
+  box-shadow: 0 3px 9px #b62e3b40;
+
+}
+
+/* 未選択 */
+
+#batterMode:not(.active),
+
+#pitcherMode:not(.active) {
+
+  background: #d9dee4;
+
+  color: #87919c;
+
+  box-shadow: none;
+
+}
