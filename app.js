@@ -1,3 +1,5 @@
+
+
 const $ = id => document.getElementById(id);
 
 const audio = $('audio');
@@ -810,11 +812,13 @@ async function play(p, mode) {
 
     const start = p[f.start];
 
-    const seconds = isPitcherMode(mode)
+    // 投手も保存された再生時間を使用。未設定なら90秒
 
-      ? 90
+    const seconds = Number(
 
-      : Number(p[f.duration] || 20);
+      p[f.duration] || defaultDuration(mode)
+
+    );
 
     $('nowname').textContent =
 
@@ -1096,11 +1100,13 @@ $('saveplayer').onclick = async () => {
 
       start: Number($(startId).value || 0),
 
-      duration: isPitcherMode(mode)
+      // 打者は15/20秒、投手は60/90秒を保存
 
-        ? 90
+      duration: Number(
 
-        : Number($(durationId).value || 20),
+        $(durationId).value || defaultDuration(mode)
+
+      ),
 
       file
 
@@ -1138,7 +1144,7 @@ $('saveplayer').onclick = async () => {
 
     starter_chorus_start_seconds: values.starter.start,
 
-    starter_playback_seconds: 90,
+    starter_playback_seconds: values.starter.duration,
 
     relief_song_name: values.relief.name,
 
@@ -1146,7 +1152,7 @@ $('saveplayer').onclick = async () => {
 
     relief_chorus_start_seconds: values.relief.start,
 
-    relief_playback_seconds: 90
+    relief_playback_seconds: values.relief.duration
 
   };
 
@@ -1218,11 +1224,13 @@ function edit(p) {
 
     $(startId).value = p[startKey] ?? 0;
 
-    $(durationId).value = isPitcherMode(mode)
+    // 過去データに時間がない場合は従来どおり90秒
 
-      ? 90
+    $(durationId).value = Number(
 
-      : (p[durationKey] || 20);
+      p[durationKey] || defaultDuration(mode)
+
+    );
 
     $(fileId).value = '';
 
@@ -1324,11 +1332,13 @@ async function previewTrack(fileId, startId, durationId, mode) {
 
       await audio.play();
 
-      const seconds = isPitcherMode(mode)
+      // 試聴も選択された時間で停止
 
-        ? 90
+      const seconds = Number(
 
-        : Number($(durationId).value || 20);
+        $(durationId).value || defaultDuration(mode)
+
+      );
 
       stopTimer = setTimeout(
 
