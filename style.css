@@ -1,5 +1,3 @@
-
-
 :root {
 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -320,8 +318,6 @@ h2 {
 
 }
 
-/* 再生状況：画面上部に固定 */
-
 .now {
 
   position: sticky;
@@ -548,25 +544,19 @@ input[type="file"] {
 
 }
 
-@media (min-width: 600px) {
+/* 打者・投手モード切り替え */
 
-  .playergrid {
+.mode-switch {
 
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid;
 
-  }
+  grid-template-columns: 1fr 1fr;
 
-}
+  gap: 8px;
 
-#play > .now {
-
-  display: flex !important;
-
-  visibility: visible !important;
+  margin: 0 0 18px;
 
 }
-
-/* MADDOGS GAME MODE BUTTONS */
 
 #batterMode,
 
@@ -584,7 +574,7 @@ input[type="file"] {
 
   gap: 9px;
 
-  border-radius: 12px;
+  border-radius: 14px;
 
   font-size: 14px;
 
@@ -594,23 +584,25 @@ input[type="file"] {
 
 }
 
-/* 打者アイコン：バット＋ボール */
+/* SVGアイコン */
 
-#batterMode::before {
+.mode-icon {
 
-  content: "🏏";
+  width: 34px;
 
-  font-size: 25px;
+  height: 34px;
 
-}
+  flex: 0 0 34px;
 
-/* 投手アイコン：グローブ＋ボール */
+  fill: none;
 
-#pitcherMode::before {
+  stroke: currentColor;
 
-  content: "🧤⚾";
+  stroke-width: 2.4;
 
-  font-size: 23px;
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
 
 }
 
@@ -639,5 +631,23 @@ input[type="file"] {
   color: #87919c;
 
   box-shadow: none;
+
+}
+
+@media (min-width: 600px) {
+
+  .playergrid {
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  }
+
+}
+
+#play > .now {
+
+  display: flex !important;
+
+  visibility: visible !important;
 
 }
