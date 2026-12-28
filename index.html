@@ -74,15 +74,7 @@
 
     .mode-switch button {
 
-      min-height:46px;
-
-    }
-
-    .mode-switch button.active {
-
-      background:#14283d;
-
-      color:#fff;
+      min-height:62px;
 
     }
 
@@ -250,9 +242,45 @@
 
       <div class="mode-switch">
 
-        <button id="batterMode" class="active" type="button">打者モード</button>
+        <button id="batterMode" class="active" type="button">
 
-        <button id="pitcherMode" type="button">投手モード</button>
+          <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+
+            <path d="M11 35 L34 9" />
+
+            <path d="M8 32 L14 38 L18 34 L12 28 Z" />
+
+            <circle cx="36" cy="36" r="7" />
+
+            <path d="M32 32 Q36 36 40 40" />
+
+            <path d="M40 32 Q36 36 32 40" />
+
+          </svg>
+
+          <span>打者モード</span>
+
+        </button>
+
+        <button id="pitcherMode" type="button">
+
+          <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+
+            <path d="M10 28 L10 17 Q10 13 14 13 Q17 13 17 17 L18 10 Q19 6 22 7 Q25 8 24 12 L26 8 Q29 5 32 9 Q33 11 31 15 L34 13 Q38 12 39 16 L37 28 Q36 35 30 39 L21 41 Q14 38 10 28 Z" />
+
+            <path d="M15 27 Q20 31 24 33 Q29 33 34 28" />
+
+            <path d="M19 18 L20 28 M26 16 L27 29 M33 19 L32 27" />
+
+            <circle cx="38" cy="39" r="6" />
+
+            <path d="M35 35 Q38 39 41 43" />
+
+          </svg>
+
+          <span>投手モード</span>
+
+        </button>
 
       </div>
 
@@ -552,11 +580,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- 音楽ファイルのタグ情報読み取り -->
-
   <script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.5/dist/jsmediatags.min.js"></script>
-
-  <!-- 曲名自動取得 -->
 
   <script>
 
@@ -626,11 +650,7 @@
 
           },
 
-          onError: () => {
-
-            callback(fallback);
-
-          }
+          onError: () => callback(fallback)
 
         });
 
