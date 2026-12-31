@@ -1,4 +1,6 @@
-const CACHE = 'maddogs-shell-v15';
+
+
+const CACHE = 'maddogs-shell-v16';
 
 const ASSETS = [
 
@@ -10,7 +12,13 @@ const ASSETS = [
 
   './app.js',
 
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+
+  './IMG_3845.png',
+
+  './batter-icon.png',
+
+  './pitcher-icon.png'
 
 ];
 
