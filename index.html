@@ -1,3 +1,5 @@
+
+
 <!doctype html>
 
 <html lang="ja">
@@ -28,15 +30,15 @@
 
       align-items:center;
 
-      gap:12px;
+      gap:11px;
 
     }
 
     .brand-logo {
 
-      width:54px;
+      width:52px;
 
-      height:54px;
+      height:52px;
 
       object-fit:contain;
 
@@ -58,9 +60,13 @@
 
     .brand-text span {
 
-      font-size:11px;
+      display:block;
 
-      letter-spacing:2px;
+      font-size:9px;
+
+      letter-spacing:.2em;
+
+      color:#b8c8d8;
 
       margin-top:5px;
 
@@ -101,24 +107,6 @@
     #play > .now h2 {
 
       margin:0 0 5px;
-
-    }
-
-    .mode-switch {
-
-      display:grid;
-
-      grid-template-columns:1fr 1fr;
-
-      gap:8px;
-
-      margin:0 0 18px;
-
-    }
-
-    .mode-switch button {
-
-      min-height:62px;
 
     }
 
@@ -186,15 +174,15 @@
 
       .brand-logo {
 
-        width:46px;
+        width:44px;
 
-        height:46px;
+        height:44px;
 
       }
 
-      .brand {
+      header {
 
-        gap:8px;
+        padding:0 12px;
 
       }
 
@@ -214,7 +202,7 @@
 
         class="brand-logo"
 
-        src="./maddogs-logo.jpeg"
+        src="./IMG_3845.png"
 
         alt="MADDOGS チームロゴ"
 
@@ -320,19 +308,17 @@
 
         <button id="batterMode" class="active" type="button">
 
-          <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <img
 
-            <path d="M11 35 L34 9" />
+            class="mode-icon"
 
-            <path d="M8 32 L14 38 L18 34 L12 28 Z" />
+            src="./batter-icon.png"
 
-            <circle cx="36" cy="36" r="7" />
+            alt=""
 
-            <path d="M32 32 Q36 36 40 40" />
+            aria-hidden="true"
 
-            <path d="M40 32 Q36 36 32 40" />
-
-          </svg>
+          >
 
           <span>打者モード</span>
 
@@ -340,19 +326,17 @@
 
         <button id="pitcherMode" type="button">
 
-          <svg class="mode-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <img
 
-            <path d="M10 28 L10 17 Q10 13 14 13 Q17 13 17 17 L18 10 Q19 6 22 7 Q25 8 24 12 L26 8 Q29 5 32 9 Q33 11 31 15 L34 13 Q38 12 39 16 L37 28 Q36 35 30 39 L21 41 Q14 38 10 28 Z" />
+            class="mode-icon"
 
-            <path d="M15 27 Q20 31 24 33 Q29 33 34 28" />
+            src="./pitcher-icon.png"
 
-            <path d="M19 18 L20 28 M26 16 L27 29 M33 19 L32 27" />
+            alt=""
 
-            <circle cx="38" cy="39" r="6" />
+            aria-hidden="true"
 
-            <path d="M35 35 Q38 39 41 43" />
-
-          </svg>
+          >
 
           <span>投手モード</span>
 
